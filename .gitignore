@@ -1,0 +1,7 @@
+.uuid
+.DS_Store
+*.swp
+
+# Keep the retired interactive viewer assets out of the published site.
+/viewer/
+/assets/images/viewer_still.jpg

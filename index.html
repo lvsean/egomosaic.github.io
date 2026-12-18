@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EgoMosaic: Multimodal Modeling of the Viewer and the View for Egocentric 4D Reconstruction in a Gravity-Aligned Metric Space</title>
+  <meta name="description" content="EgoMosaic predicts body and hand motion, camera trajectory and intrinsics, metric depth, and 2D gaze from egocentric video in one gravity-aligned metric space.">
+  <meta name="author" content="Xiaozhong Lyu, Gen Li, Marc Pollefeys, Siyu Tang">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EgoMosaic">
+  <meta property="og:title" content="EgoMosaic: Multimodal Modeling of the Viewer and the View for Egocentric 4D Reconstruction in a Gravity-Aligned Metric Space">
+  <meta property="og:description" content="From a monocular egocentric video, one multimodal model predicts body and hand motion, camera trajectory and intrinsics, metric depth, and 2D gaze, assembled in a shared gravity-aligned metric frame without supplied camera poses or intrinsics.">
+  <meta property="og:url" content="https://egomosaic.github.io/">
+  <meta property="og:image" content="https://egomosaic.github.io/assets/images/og_image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="EgoMosaic: metric 4D reconstruction of the viewer and the view from egocentric video">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EgoMosaic: Multimodal Modeling of the Viewer and the View for Egocentric 4D Reconstruction in a Gravity-Aligned Metric Space">
+  <meta name="twitter:description" content="From a monocular egocentric video, one multimodal model predicts body and hand motion, camera trajectory and intrinsics, metric depth, and 2D gaze, assembled in a shared gravity-aligned metric frame without supplied camera poses or intrinsics.">
+  <meta name="twitter:image" content="https://egomosaic.github.io/assets/images/og_image.jpg">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="preload" as="image" href="assets/videos/posters/teaser_montage.jpg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="EgoMosaic, back to top"><svg class="brand-mark" viewBox="2 12.667 60 38.666" aria-hidden="true" focusable="false"><rect x="2" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#253244"/><rect x="23.333" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#8250AD"/><rect x="44.667" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#2874BC"/><rect x="2" y="34" width="17.333" height="17.333" rx="3.5" fill="#2B8B5D"/><rect x="23.333" y="34" width="17.333" height="17.333" rx="3.5" fill="#00A9C7"/><rect x="44.667" y="34" width="17.333" height="17.333" rx="3.5" fill="#C81763"/></svg><span class="brand-name">EgoMosaic</span></a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#overview" data-nav="overview">Overview</a>
+        <a href="#video" data-nav="video">Video</a>
+        <a href="#method" data-nav="method">Method</a>
+        <a href="#results" data-nav="results">Results</a>
+        <a href="#citation" data-nav="citation">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" lang="en">
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <div class="container">
+        <h1 class="wordmark" id="page-title"><svg class="mosaic" viewBox="2 12.667 60 38.666" aria-hidden="true" focusable="false"><rect x="2" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#253244"/><rect x="23.333" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#8250AD"/><rect x="44.667" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#2874BC"/><rect x="2" y="34" width="17.333" height="17.333" rx="3.5" fill="#2B8B5D"/><rect x="23.333" y="34" width="17.333" height="17.333" rx="3.5" fill="#00A9C7"/><rect x="44.667" y="34" width="17.333" height="17.333" rx="3.5" fill="#C81763"/></svg><span>EgoMosaic</span></h1>
+        <p class="subtitle">Multimodal Modeling of the Viewer and the View for Egocentric 4D Reconstruction in a <span class="nobr">Gravity-Aligned</span> Metric Space</p>
+        <p class="authors">
+          <span class="author"><a href="https://vlg.inf.ethz.ch/team/Xiaozhong-Lyu.html">Xiaozhong Lyu</a><sup>1</sup></span>
+          <span class="author"><a href="https://ligengen.github.io/">Gen Li</a><sup>1</sup></span>
+          <span class="author"><a href="https://people.inf.ethz.ch/marc.pollefeys/">Marc Pollefeys</a><sup>1,2</sup></span>
+          <span class="author"><a href="https://vlg.inf.ethz.ch/team/Prof-Dr-Siyu-Tang.html">Siyu Tang</a><sup>1</sup></span>
+        </p>
+        <p class="affiliations"><span><sup>1</sup>ETH Zürich</span><span><sup>2</sup>Microsoft</span></p>
+        <div class="actions">
+          <a class="btn" data-link="paper" href="assets/EgoMosaic.pdf" type="application/pdf" target="_blank" rel="noopener" title="Open the EgoMosaic paper (PDF, 31 MB)"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span>Paper / arXiv</span></a>
+          <a class="btn" href="#video"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg><span>Video</span></a>
+          <a class="btn is-soon" data-link="code" role="link" aria-disabled="true" title="Coming soon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4M13.3 6.2l-2.6 11.6"/></svg><span>Code</span><span class="soon">soon</span></a>
+          <a class="btn" href="#citation"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 7.5H6.8A1.3 1.3 0 0 0 5.5 8.8V12h4.5v.8c0 2-1 3.3-3 4"/><path d="M18.5 7.5h-3.2A1.3 1.3 0 0 0 14 8.8V12h4.5v.8c0 2-1 3.3-3 4"/></svg><span>BibTeX</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="teaser" aria-label="Teaser video">
+      <div class="container">
+        <figure class="media-figure">
+          <div class="col-labels col-labels--2" style="grid-template-columns:minmax(0,1200fr) minmax(0,24fr) minmax(0,1200fr)"><span class="col-label"><strong>Input video</strong></span><span class="col-gap"></span><span class="col-label"><strong>EgoMosaic</strong></span></div>
+          <div class="media media--hero">
+            <video id="teaser-video" data-src="assets/videos/teaser_montage.mp4" data-src-small="assets/videos/teaser_montage_small.mp4" data-hero poster="assets/videos/posters/teaser_montage.jpg" width="2000" height="990" style="aspect-ratio:2000 / 990" muted loop playsinline preload="none" aria-label="Looping montage of nine clips: the input video on the left and the EgoMosaic 4D reconstruction on the right."></video>
+          </div>
+        </figure>
+        <div class="tldr">
+          <span class="tldr-label">TL;DR</span>
+          <p>From a single egocentric RGB video, EgoMosaic predicts body and hand motion, the camera trajectory and intrinsics, metric depth, and 2D gaze, and fits them together like mosaic tiles in one gravity-aligned metric space, without supplied camera poses or intrinsics.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview" class="section section--alt" aria-labelledby="h-overview">
+      <div class="container">
+        <h2 class="section-title" id="h-overview">Overview</h2>
+        <figure class="figure">
+          <a class="figure-frame" href="assets/images/teaser.jpg" title="Open the full-size figure">
+            <img src="assets/images/teaser.jpg" srcset="assets/images/teaser_1300.jpg 1300w, assets/images/teaser_2000.jpg 2000w, assets/images/teaser.jpg 2600w" sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1248px) calc(100vw - 88px), 1160px" fetchpriority="low" width="2600" height="1347" alt="Four egocentric clips (EgoDex, ARCTIC, Nymeria, HOT3D) with RGB input frames and the reconstructed body, hands, camera, gaze and metric point cloud in one gravity-aligned frame." loading="lazy" decoding="async">
+          </a>
+          <figcaption class="caption"><strong>Metric 4D reconstruction of the viewer and the view.</strong> Given a monocular egocentric video, EgoMosaic jointly predicts the camera wearer’s body and hand motion, camera trajectories, metric scene depth, and image-space gaze. Like pieces of a mosaic, these predictions are assembled in a shared gravity-aligned canonical world frame. Examples from EgoDex, ARCTIC, Nymeria, and HOT3D; insets enlarge the hands.</figcaption>
+        </figure>
+        <h3 class="block-title" id="h-abstract">Abstract</h3>
+        <div class="prose abstract">
+          <p>Egocentric 4D reconstruction aims to recover the camera wearer and surrounding scene from first-person video. Task-specific methods often estimate body motion, hands, and scene geometry separately. Prior work, <a href="https://reviv4d.github.io/">ReViV</a>, introduces the first unified model for holistic viewer–view reconstruction from monocular egocentric video through multimodal masked prediction. However, assembling its predictions may require post-hoc alignment or supplied or estimated initial camera orientation and intrinsics. Building on this foundation, EgoMosaic develops explicit geometric relationships among camera motion, body pose, fine-grained hand trajectories, and scene depth within a shared gravity-aligned metric clip frame. These predictions can be assembled using predicted geometry without additional calibration or external odometry. We build <span class="smallcaps"><span class="nobr">EgoMosaic-1K</span></span>, an expanded training corpus from ten existing datasets, comprising approximately 1,000 training clip-hours with observed, fitted, and pseudo-labeled supervision. Beyond masked pretraining, we introduce a supervised fine-tuning stage that combines complete-video task adaptation with decoded accuracy and geometric relation objectives. Experiments across reconstruction tasks demonstrate strong performance and efficient inference.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="motivation" class="section" aria-labelledby="h-motivation">
+      <div class="container">
+        <h2 class="section-title" id="h-motivation">One model, one metric space</h2>
+        <div class="prose lead">
+          <p>Prior work either uses task-specific models or, like <a href="https://reviv4d.github.io/">ReViV</a>, one model that still predicts in separate spaces. Both need external camera orientation and intrinsics to put all modules together, and their predictions can disagree. EgoMosaic instead predicts every output in one gravity-aligned metric frame.</p>
+        </div>
+        <div class="cards">
+          <article class="card card--no">
+            <div class="card-head">
+              <span class="verdict verdict--no"><svg class="verdict-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg><span class="vh">Limitations:</span></span>
+              <div>
+                <h3 class="card-title">Task-specific models</h3>
+                <p class="card-sub">one model per task</p>
+              </div>
+            </div>
+            <ul class="checklist">
+              <li class="is-no"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg><span>Time-consuming</span></li>
+              <li class="is-no"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg><span>Each model predicts in its own space</span></li>
+              <li class="is-no"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg><span>Needs external camera orientation and intrinsics</span></li>
+              <li class="is-no"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg><span>Models disagree with each other</span></li>
+            </ul>
+            <p class="card-examples">e.g. ViPE, GeoCalib, EgoAllo, UniEgoMotion, HaMeR, EgoHand</p>
+          </article>
+          <article class="card card--no">
+            <div class="card-head">
+              <span class="verdict verdict--no"><svg class="verdict-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg><span class="vh">Limitations:</span></span>
+              <div>
+                <h3 class="card-title">ReViV</h3>
+                <p class="card-sub">one unified model</p>
+              </div>
+            </div>
+            <ul class="checklist">
+              <li class="is-no"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg><span>Outputs still in separate spaces</span></li>
+              <li class="is-no"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg><span>Needs external camera orientation and intrinsics</span></li>
+              <li class="is-no"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg><span>Inconsistent predictions among modalities</span></li>
+            </ul>
+          </article>
+          <article class="card card--yes">
+            <div class="card-head">
+              <span class="verdict verdict--yes"><svg class="verdict-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span class="vh">Advantages:</span></span>
+              <div>
+                <h3 class="card-title"><svg class="card-mosaic" viewBox="2 12.667 60 38.666" aria-hidden="true" focusable="false"><rect x="2" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#253244"/><rect x="23.333" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#8250AD"/><rect x="44.667" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#2874BC"/><rect x="2" y="34" width="17.333" height="17.333" rx="3.5" fill="#2B8B5D"/><rect x="23.333" y="34" width="17.333" height="17.333" rx="3.5" fill="#00A9C7"/><rect x="44.667" y="34" width="17.333" height="17.333" rx="3.5" fill="#C81763"/></svg>EgoMosaic</h3>
+                <p class="card-sub">one model, one metric space</p>
+              </div>
+            </div>
+            <ul class="checklist">
+              <li class="is-ok"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>One model for body, hands, camera, depth, and gaze</span></li>
+              <li class="is-ok"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>All outputs assembled in one gravity-aligned metric clip frame</span></li>
+              <li class="is-ok"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Predicts camera intrinsics and metric depth</span></li>
+              <li class="is-ok"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Assembled without supplied camera poses or intrinsics</span></li>
+              <li class="is-ok"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Fine-tuned with decoded accuracy and geometric relation losses</span></li>
+              <li class="is-ok"><svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>No test-time optimization</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="video" class="section section--alt" aria-labelledby="h-video">
+      <div class="container">
+        <h2 class="section-title" id="h-video">Video</h2>
+        <figure class="media-figure video-figure">
+          <div class="media media--video">
+            <video id="narrated-video" src="assets/videos/egomosaic_video.mp4" data-poster="assets/videos/posters/egomosaic_video.jpg" width="1920" height="1080" style="aspect-ratio:1920 / 1080" controls preload="none" playsinline aria-label="Narrated video about EgoMosaic">
+              <track kind="captions" src="assets/videos/egomosaic_video.vtt" srclang="en" label="English">
+            </video>
+          </div>
+          <div class="chapters" role="group" aria-label="Video chapters">
+            <button type="button" class="chapter" data-t="0.0" data-start="0.0" data-end="19.8" aria-controls="narrated-video"><span class="chapter-time">0:00</span><span class="chapter-label">Overview</span></button><button type="button" class="chapter" data-t="20.3" data-start="19.8" data-end="52.7" aria-controls="narrated-video"><span class="chapter-time">0:20</span><span class="chapter-label">Related work</span></button><button type="button" class="chapter" data-t="53.2" data-start="52.7" data-end="118.3" aria-controls="narrated-video"><span class="chapter-time">0:53</span><span class="chapter-label">4D reconstruction</span></button><button type="button" class="chapter" data-t="118.8" data-start="118.3" data-end="144.1" aria-controls="narrated-video"><span class="chapter-time">1:58</span><span class="chapter-label">In the wild</span></button><button type="button" class="chapter" data-t="144.6" data-start="144.1" data-end="196.3" aria-controls="narrated-video"><span class="chapter-time">2:24</span><span class="chapter-label">Hands</span></button><button type="button" class="chapter" data-t="196.8" data-start="196.3" data-end="240.5" aria-controls="narrated-video"><span class="chapter-time">3:16</span><span class="chapter-label">Body</span></button><button type="button" class="chapter" data-t="241.0" data-start="240.5" data-end="260.7" aria-controls="narrated-video"><span class="chapter-time">4:00</span><span class="chapter-label">Gaze</span></button><button type="button" class="chapter" data-t="261.2" data-start="260.7" data-end="286.4" aria-controls="narrated-video"><span class="chapter-time">4:20</span><span class="chapter-label">Camera</span></button><button type="button" class="chapter" data-t="286.9" data-start="286.4" data-end="333.634" aria-controls="narrated-video"><span class="chapter-time">4:46</span><span class="chapter-label">Depth</span></button>
+          </div>
+          <figcaption class="caption">Narrated video with captions: overview, related work, 4D reconstructions compared with ReViV, in-the-wild videos, and comparisons for hands, body, gaze, camera, and depth.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="method" class="section" aria-labelledby="h-method">
+      <div class="container">
+        <h2 class="section-title" id="h-method">Method</h2>
+        <figure class="figure">
+          <a class="figure-frame" href="assets/images/model_overview.png" title="Open the full-size figure">
+            <img src="assets/images/model_overview.png" srcset="assets/images/model_overview_1500.png 1500w, assets/images/model_overview.png 3000w" sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1248px) calc(100vw - 88px), 1160px" width="3000" height="1320" alt="EgoMosaic model overview. Left: modality-specific VQ-VAE tokenizers for RGB, depth, camera, body, hands and gaze, feeding the model through a frozen tokenizer bar. Center: the metric-aligned egocentric multimodal model, an encoder–decoder over sampled inputs, full-video features and sampled targets, used in three stages (masked pretraining, reconstruction-oriented SFT and RGB-conditioned prediction) and trained with token, anchor and geometric-consistency losses through frozen modality-specific decoders. Right: the egocentric 4D reconstruction in a metric 4D space, with optional geometric checks." loading="lazy" decoding="async">
+          </a>
+          <figcaption class="caption"><strong>Overview of EgoMosaic.</strong> <em>Left:</em> frozen visual encoders and modality-specific tokenizers represent RGB, depth, camera, body, hands, and gaze. <em>Center:</em> a shared encoder–decoder learns cross-modal prediction through masked pretraining; reconstruction-oriented fine-tuning conditions on complete RGB video features and adds decoded reconstruction and geometric relation losses. <em>Right:</em> at inference, the predicted representations are assembled in a shared gravity-aligned canonical world frame without supplied camera poses or intrinsics; redundant predictions enable optional geometric checks.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="data" class="section section--alt" aria-labelledby="h-data">
+      <div class="container">
+        <h2 class="section-title" id="h-data"><span class="smallcaps">EgoMosaic-1K</span> training corpus</h2>
+
+        <figure class="table-figure">
+          <figcaption class="table-caption" id="table-corpus-caption"><strong>Expanded multimodal training corpus.</strong> An automated data pipeline <strong>unifies supervision</strong> for 11 representation modules across ten egocentric datasets in one shared metric frame, <strong>completes full-body motion</strong> for datasets with only upper-body annotations, and <strong>pseudo-labels metric depth</strong> with UniDepthV2 predictions calibrated by hand or scene geometry. Training: 508.8 to 1,051.2 clip-hours; tokens: 7 B (ReViV) and 22.8 B (EgoMosaic).</figcaption>
+          <ul class="legend legend--table" aria-label="Table symbols"><li><span class="st st-kept" style="color:#878787" aria-hidden="true">✓</span><span>ReViV usage</span></li><li><span class="st st-added" style="color:#009141" aria-hidden="true">✓</span><span>added</span></li><li><span class="st st-generated" style="color:#1E5AC8" aria-hidden="true">✓*</span><span>generated / fitted</span></li><li><span class="st st-absent" style="color:#878787" aria-hidden="true">✗</span><span>unavailable</span></li></ul>
+          <p class="table-hint" aria-hidden="true">Scroll sideways to see all columns</p>
+          <div class="table-scroll" role="region" tabindex="0" aria-label="Training corpus table (scrolls horizontally)">
+<table class="data-table corpus-table" aria-labelledby="table-corpus-caption">
+<thead>
+<tr class="tr-groups"><th scope="col" rowspan="2" class="th-first th-text">Dataset</th><th scope="colgroup" colspan="6" class="th-group"><span>ReViV module</span></th><th scope="colgroup" colspan="5" class="th-group"><span>EgoMosaic additional modules</span></th></tr>
+<tr class="tr-cols"><th scope="col">RGB codes (Cosmos)</th><th scope="col">Relative depth</th><th scope="col">Gaze</th><th scope="col">Camera pose</th><th scope="col">Camera-space hands</th><th scope="col">Body motion</th><th scope="col">RGB features (Wan2.2)</th><th scope="col">Metric-depth anchors</th><th scope="col">Camera intrinsics</th><th scope="col">2D hand keypoints</th><th scope="col">World-space hands</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row" class="td-first">Ego-Exo4D</th><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td></tr>
+<tr><th scope="row" class="td-first">HoloAssist</th><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td></tr>
+<tr><th scope="row" class="td-first">HOT3D-Aria</th><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td></tr>
+<tr><th scope="row" class="td-first">HOT3D-Quest</th><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td></tr>
+<tr><th scope="row" class="td-first">ARCTIC</th><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td></tr>
+<tr><th scope="row" class="td-first">TACO</th><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td></tr>
+<tr><th scope="row" class="td-first">H2O</th><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td></tr>
+<tr><th scope="row" class="td-first">EgoGen</th><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td></tr>
+<tr><th scope="row" class="td-first">Nymeria</th><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-kept" style="color:#878787" title="ReViV usage">✓</span><span class="vh"> ReViV usage</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td></tr>
+<tr class="group-start"><th scope="row" class="td-first name-added" style="color:#009141">EgoDex</th><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-absent" style="color:#878787" title="unavailable">✗</span><span class="vh"> unavailable</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-generated" style="color:#1E5AC8" title="generated / fitted">✓*</span><span class="vh"> generated / fitted</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td><td><span class="st st-added" style="color:#009141" title="added">✓</span><span class="vh"> added</span></td></tr>
+</tbody></table>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section id="results" class="section section--results" aria-labelledby="h-results">
+      <div class="container">
+        <h2 class="section-title" id="h-results">Results</h2>
+        <div class="prose lead">
+          <p>Across the evaluated benchmarks, EgoMosaic achieves the lowest hand reconstruction errors, body-pose errors, and body–hand alignment gaps among the compared methods, along with the lowest gaze estimation error on <span class="nobr">held-out</span> ADT. It also provides competitive gravity-aligned camera trajectories and metric scene depth.</p>
+        </div>
+        <nav class="subnav" aria-label="Results">
+            <a href="#results-4d"><svg class="subnav-mosaic" viewBox="2 12.667 60 38.666" aria-hidden="true" focusable="false"><rect x="2" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#253244"/><rect x="23.333" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#8250AD"/><rect x="44.667" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#2874BC"/><rect x="2" y="34" width="17.333" height="17.333" rx="3.5" fill="#2B8B5D"/><rect x="23.333" y="34" width="17.333" height="17.333" rx="3.5" fill="#00A9C7"/><rect x="44.667" y="34" width="17.333" height="17.333" rx="3.5" fill="#C81763"/></svg><span>4D reconstruction</span></a>
+            <a href="#results-hand"><span class="tile" style="--c:#00A9C7" aria-hidden="true"></span><span>Hands</span></a>
+            <a href="#results-body"><span class="tile" style="--c:#2B8B5D" aria-hidden="true"></span><span>Body</span></a>
+            <a href="#results-gaze"><span class="tile" style="--c:#C81763" aria-hidden="true"></span><span>Gaze</span></a>
+            <a href="#results-camera"><span class="tile" style="--c:#2874BC" aria-hidden="true"></span><span>Camera</span></a>
+            <a href="#results-depth"><span class="tile" style="--c:#8250AD" aria-hidden="true"></span><span>Depth</span></a>
+        </nav>
+      </div>
+
+      <section id="results-4d" class="subsection" aria-labelledby="h-results-4d">
+        <div class="container">
+          <p class="eyebrow"><svg class="eyebrow-mosaic" viewBox="2 12.667 60 38.666" aria-hidden="true" focusable="false"><rect x="2" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#253244"/><rect x="23.333" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#8250AD"/><rect x="44.667" y="12.667" width="17.333" height="17.333" rx="3.5" fill="#2874BC"/><rect x="2" y="34" width="17.333" height="17.333" rx="3.5" fill="#2B8B5D"/><rect x="23.333" y="34" width="17.333" height="17.333" rx="3.5" fill="#00A9C7"/><rect x="44.667" y="34" width="17.333" height="17.333" rx="3.5" fill="#C81763"/></svg><span>Viewer and view</span></p>
+          <h3 class="sub-title" id="h-results-4d">Egocentric 4D reconstruction</h3>
+          <div class="prose">
+            <p>Complete 4D reconstructions compared with ReViV, the prior unified model. EgoMosaic recovers the body, hands, camera trajectory, gaze, and depth from the RGB video, while ReViV needs GeoCalib and floor fitting.</p>
+          </div>
+          <div class="thumbs" role="tablist" aria-label="4D reconstruction clips" data-tabs="recon">
+            <button type="button" class="thumb-tab" role="tab" id="tab-recon_01" aria-controls="panel-recon_01" aria-selected="true" tabindex="0" data-camera="Head-worn camera and trajectory" aria-label="1: EgoDex, stool"><span class="thumb-img"><img src="assets/videos/recon/thumbs/recon_01.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span class="thumb-n" aria-hidden="true">1</span></span><span class="thumb-ds" aria-hidden="true">EgoDex</span><span class="thumb-scene" aria-hidden="true">stool</span></button><button type="button" class="thumb-tab" role="tab" id="tab-recon_02" aria-controls="panel-recon_02" aria-selected="false" tabindex="-1" data-camera="Head-worn camera and trajectory" aria-label="2: EgoDex, USB plug"><span class="thumb-img"><img src="assets/videos/recon/thumbs/recon_02.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span class="thumb-n" aria-hidden="true">2</span></span><span class="thumb-ds" aria-hidden="true">EgoDex</span><span class="thumb-scene" aria-hidden="true">USB plug</span></button><button type="button" class="thumb-tab" role="tab" id="tab-recon_03" aria-controls="panel-recon_03" aria-selected="false" tabindex="-1" data-camera="Head-worn camera and trajectory" aria-label="3: HOT3D-Aria, glasses"><span class="thumb-img"><img src="assets/videos/recon/thumbs/recon_03.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span class="thumb-n" aria-hidden="true">3</span></span><span class="thumb-ds" aria-hidden="true">HOT3D-Aria</span><span class="thumb-scene" aria-hidden="true">glasses</span></button><button type="button" class="thumb-tab" role="tab" id="tab-recon_04" aria-controls="panel-recon_04" aria-selected="false" tabindex="-1" data-camera="Head-worn camera and trajectory" aria-label="4: ARCTIC, capsule machine"><span class="thumb-img"><img src="assets/videos/recon/thumbs/recon_04.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span class="thumb-n" aria-hidden="true">4</span></span><span class="thumb-ds" aria-hidden="true">ARCTIC</span><span class="thumb-scene" aria-hidden="true">capsule machine</span></button><button type="button" class="thumb-tab" role="tab" id="tab-recon_05" aria-controls="panel-recon_05" aria-selected="false" tabindex="-1" data-camera="Head-worn camera and trajectory" aria-label="5: Nymeria, dining table"><span class="thumb-img"><img src="assets/videos/recon/thumbs/recon_05.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span class="thumb-n" aria-hidden="true">5</span></span><span class="thumb-ds" aria-hidden="true">Nymeria</span><span class="thumb-scene" aria-hidden="true">dining table</span></button><button type="button" class="thumb-tab" role="tab" id="tab-recon_06" aria-controls="panel-recon_06" aria-selected="false" tabindex="-1" data-camera="Head-worn camera and trajectory" aria-label="6: Nymeria, kitchen"><span class="thumb-img"><img src="assets/videos/recon/thumbs/recon_06.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span class="thumb-n" aria-hidden="true">6</span></span><span class="thumb-ds" aria-hidden="true">Nymeria</span><span class="thumb-scene" aria-hidden="true">kitchen</span></button><button type="button" class="thumb-tab" role="tab" id="tab-recon_07" aria-controls="panel-recon_07" aria-selected="false" tabindex="-1" data-camera="Head-worn camera and trajectory" aria-label="7: In-the-wild video, not from any dataset · Aria glasses, walk"><span class="thumb-img"><img src="assets/videos/recon/thumbs/recon_07.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span class="thumb-n" aria-hidden="true">7</span></span><span class="thumb-ds" aria-hidden="true"><span class="badge badge--wild">In the wild</span></span><span class="thumb-scene" aria-hidden="true">walk</span></button><button type="button" class="thumb-tab" role="tab" id="tab-recon_08" aria-controls="panel-recon_08" aria-selected="false" tabindex="-1" data-camera="Head-worn camera and trajectory" aria-label="8: In-the-wild video, not from any dataset · Aria glasses, meeting room"><span class="thumb-img"><img src="assets/videos/recon/thumbs/recon_08.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span class="thumb-n" aria-hidden="true">8</span></span><span class="thumb-ds" aria-hidden="true"><span class="badge badge--wild">In the wild</span></span><span class="thumb-scene" aria-hidden="true">meeting room</span></button><button type="button" class="thumb-tab" role="tab" id="tab-recon_09" aria-controls="panel-recon_09" aria-selected="false" tabindex="-1" data-camera="Camera and trajectory" aria-label="9: In-the-wild video, not from any dataset · phone video, notebook"><span class="thumb-img"><img src="assets/videos/recon/thumbs/recon_09.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span class="thumb-n" aria-hidden="true">9</span></span><span class="thumb-ds" aria-hidden="true"><span class="badge badge--wild">In the wild</span></span><span class="thumb-scene" aria-hidden="true">notebook</span></button>
+          </div>
+          <div class="recon-stage">
+            <div class="col-labels col-labels--3" style="grid-template-columns:minmax(0,1200fr) minmax(0,24fr) minmax(0,1200fr) minmax(0,24fr) minmax(0,1200fr)"><span class="col-label"><strong>Input video</strong></span><span class="col-gap"></span><span class="col-label"><strong>EgoMosaic</strong><span class="col-sep" aria-hidden="true"> — </span><span class="col-sub">one model, RGB video only</span></span><span class="col-gap"></span><span class="col-label"><strong>ReViV</strong><span class="col-sep" aria-hidden="true"> — </span><span class="col-sub">GeoCalib gravity + floor-fitted depth</span></span></div>
+
+          <div class="tab-panel recon-panel" role="tabpanel" id="panel-recon_01" aria-labelledby="tab-recon_01">
+            <div class="media">
+              <video data-src="assets/videos/recon/recon_01.mp4" data-src-small="assets/videos/recon/recon_01_small.mp4" data-poster="assets/videos/recon/posters/recon_01.jpg" width="2400" height="790" style="aspect-ratio:2400 / 790" muted loop playsinline preload="none" aria-label="4D reconstruction, EgoDex: input video, EgoMosaic reconstruction and ReViV reconstruction side by side, rendered from the same viewpoint."></video>
+            </div>
+            <p class="clip-caption"><span class="clip-ds">EgoDex</span><span class="clip-dot" aria-hidden="true">·</span><span class="clip-view">same viewpoint for both methods</span></p>
+            <p class="clip-text">Both hands reach for a small white stool model and grasp it, one hand at the base and one at the top.</p>
+          </div>
+          <div class="tab-panel recon-panel" role="tabpanel" id="panel-recon_02" aria-labelledby="tab-recon_02" hidden>
+            <div class="media">
+              <video data-src="assets/videos/recon/recon_02.mp4" data-src-small="assets/videos/recon/recon_02_small.mp4" data-poster="assets/videos/recon/posters/recon_02.jpg" width="2400" height="790" style="aspect-ratio:2400 / 790" muted loop playsinline preload="none" aria-label="4D reconstruction, EgoDex: input video, EgoMosaic reconstruction and ReViV reconstruction side by side, rendered from the same viewpoint."></video>
+            </div>
+            <p class="clip-caption"><span class="clip-ds">EgoDex</span><span class="clip-dot" aria-hidden="true">·</span><span class="clip-view">same viewpoint for both methods</span></p>
+            <p class="clip-text">The hands insert a USB plug.</p>
+          </div>
+          <div class="tab-panel recon-panel" role="tabpanel" id="panel-recon_03" aria-labelledby="tab-recon_03" hidden>
+            <div class="media">
+              <video data-src="assets/videos/recon/recon_03.mp4" data-src-small="assets/videos/recon/recon_03_small.mp4" data-poster="assets/videos/recon/posters/recon_03.jpg" width="2400" height="790" style="aspect-ratio:2400 / 790" muted loop playsinline preload="none" aria-label="4D reconstruction, HOT3D-Aria: input video, EgoMosaic reconstruction and ReViV reconstruction side by side, rendered from the same viewpoint."></video>
+            </div>
+            <p class="clip-caption"><span class="clip-ds">HOT3D-Aria</span><span class="clip-dot" aria-hidden="true">·</span><span class="clip-view">same viewpoint for both methods</span></p>
+            <p class="clip-text">The wearer picks up a pair of glasses at a desk.</p>
+          </div>
+          <div class="tab-panel recon-panel" role="tabpanel" id="panel-recon_04" aria-labelledby="tab-recon_04" hidden>
+            <div class="media">
+              <video data-src="assets/videos/recon/recon_04.mp4" data-src-small="assets/videos/recon/recon_04_small.mp4" data-poster="assets/videos/recon/posters/recon_04.jpg" width="2400" height="790" style="aspect-ratio:2400 / 790" muted loop playsinline preload="none" aria-label="4D reconstruction, ARCTIC: input video, EgoMosaic reconstruction and ReViV reconstruction side by side, rendered from the same viewpoint."></video>
+            </div>
+            <p class="clip-caption"><span class="clip-ds">ARCTIC</span><span class="clip-dot" aria-hidden="true">·</span><span class="clip-view">same viewpoint for both methods</span></p>
+            <p class="clip-text">The wearer grabs a capsule machine. ReViV fails on this clip because GeoCalib predicts the camera’s gravity direction wrong by almost 90 degrees, which also throws off its floor fitting.</p>
+          </div>
+          <div class="tab-panel recon-panel" role="tabpanel" id="panel-recon_05" aria-labelledby="tab-recon_05" hidden>
+            <div class="media">
+              <video data-src="assets/videos/recon/recon_05.mp4" data-src-small="assets/videos/recon/recon_05_small.mp4" data-poster="assets/videos/recon/posters/recon_05.jpg" width="2400" height="790" style="aspect-ratio:2400 / 790" muted loop playsinline preload="none" aria-label="4D reconstruction, Nymeria: input video, EgoMosaic reconstruction and ReViV reconstruction side by side, rendered from the same viewpoint."></video>
+            </div>
+            <p class="clip-caption"><span class="clip-ds">Nymeria</span><span class="clip-dot" aria-hidden="true">·</span><span class="clip-view">same viewpoint for both methods</span></p>
+            <p class="clip-text">At room scale, the wearer walks to a dining table, along the predicted camera path.</p>
+          </div>
+          <div class="tab-panel recon-panel" role="tabpanel" id="panel-recon_06" aria-labelledby="tab-recon_06" hidden>
+            <div class="media">
+              <video data-src="assets/videos/recon/recon_06.mp4" data-src-small="assets/videos/recon/recon_06_small.mp4" data-poster="assets/videos/recon/posters/recon_06.jpg" width="2400" height="790" style="aspect-ratio:2400 / 790" muted loop playsinline preload="none" aria-label="4D reconstruction, Nymeria: input video, EgoMosaic reconstruction and ReViV reconstruction side by side, rendered from the same viewpoint."></video>
+            </div>
+            <p class="clip-caption"><span class="clip-ds">Nymeria</span><span class="clip-dot" aria-hidden="true">·</span><span class="clip-view">same viewpoint for both methods</span></p>
+            <p class="clip-text">Seen from behind, the wearer walks toward the kitchen and dining area.</p>
+          </div>
+          <div class="tab-panel recon-panel" role="tabpanel" id="panel-recon_07" aria-labelledby="tab-recon_07" hidden>
+            <div class="media">
+              <video data-src="assets/videos/recon/recon_07.mp4" data-src-small="assets/videos/recon/recon_07_small.mp4" data-poster="assets/videos/recon/posters/recon_07.jpg" width="2400" height="790" style="aspect-ratio:2400 / 790" muted loop playsinline preload="none" aria-label="4D reconstruction, In-the-wild video, not from any dataset · Aria glasses: input video, EgoMosaic reconstruction and ReViV reconstruction side by side, rendered from the same viewpoint."></video>
+            </div>
+            <p class="clip-caption"><span class="clip-ds">In-the-wild video, not from any dataset · Aria glasses</span><span class="clip-dot" aria-hidden="true">·</span><span class="clip-view">same viewpoint for both methods</span></p>
+            <p class="clip-text">On in-the-wild videos outside any dataset, recorded with Aria glasses and with a phone, EgoMosaic still produces coherent reconstructions. Here, the wearer walks and turns in a room with a sofa.</p>
+          </div>
+          <div class="tab-panel recon-panel" role="tabpanel" id="panel-recon_08" aria-labelledby="tab-recon_08" hidden>
+            <div class="media">
+              <video data-src="assets/videos/recon/recon_08.mp4" data-src-small="assets/videos/recon/recon_08_small.mp4" data-poster="assets/videos/recon/posters/recon_08.jpg" width="2400" height="790" style="aspect-ratio:2400 / 790" muted loop playsinline preload="none" aria-label="4D reconstruction, In-the-wild video, not from any dataset · Aria glasses: input video, EgoMosaic reconstruction and ReViV reconstruction side by side, rendered from the same viewpoint."></video>
+            </div>
+            <p class="clip-caption"><span class="clip-ds">In-the-wild video, not from any dataset · Aria glasses</span><span class="clip-dot" aria-hidden="true">·</span><span class="clip-view">same viewpoint for both methods</span></p>
+            <p class="clip-text">The wearer stands in a meeting room.</p>
+          </div>
+          <div class="tab-panel recon-panel" role="tabpanel" id="panel-recon_09" aria-labelledby="tab-recon_09" hidden>
+            <div class="media">
+              <video data-src="assets/videos/recon/recon_09.mp4" data-src-small="assets/videos/recon/recon_09_small.mp4" data-poster="assets/videos/recon/posters/recon_09.jpg" width="2400" height="790" style="aspect-ratio:2400 / 790" muted loop playsinline preload="none" aria-label="4D reconstruction, In-the-wild video, not from any dataset · phone video: input video, EgoMosaic reconstruction and ReViV reconstruction side by side, rendered from the same viewpoint."></video>
+            </div>
+            <p class="clip-caption"><span class="clip-ds">In-the-wild video, not from any dataset · phone video</span><span class="clip-dot" aria-hidden="true">·</span><span class="clip-view">same viewpoint for both methods</span></p>
+            <p class="clip-text">In a phone video, the hands put down a notebook.</p>
+          </div>
+          </div>
+          <ul class="legend legend--recon" aria-label="Legend for the 4D reconstructions">
+            <li><svg class="key-svg" viewBox="0 0 22 14" aria-hidden="true" focusable="false"><line x1="4" y1="11" x2="17" y2="4" stroke="#164A82" stroke-width="3" stroke-linecap="round"/><circle cx="4" cy="11" r="2.6" fill="#164A82"/><circle cx="17" cy="4" r="3.2" fill="#164A82"/></svg><span>Body</span></li><li><svg class="key-svg" viewBox="0 0 22 14" aria-hidden="true" focusable="false"><line x1="4" y1="10" x2="17" y2="5" stroke="#EA1A1E" stroke-width="1.8" stroke-linecap="round"/><circle cx="4" cy="10" r="2.1" fill="#EA1A1E"/><circle cx="10.5" cy="7.5" r="2.1" fill="#EA1A1E"/><circle cx="17" cy="5" r="2.1" fill="#EA1A1E"/></svg><span>Hands</span></li><li><svg class="key-svg" viewBox="0 0 22 14" aria-hidden="true" focusable="false"><path d="M2 12.5c4-1 7-3 9.5-6.5" fill="none" stroke="#020202" stroke-width="1.3"/><path d="M12 7l8-5v10z" fill="none" stroke="#020202" stroke-width="1.3" stroke-linejoin="round"/></svg><span class="swap"><span id="recon-legend-camera">Head-worn camera and trajectory</span><span class="swap-ghost" aria-hidden="true">Head-worn camera and trajectory</span></span></li><li><svg class="key-svg" viewBox="0 0 22 14" aria-hidden="true" focusable="false"><line x1="2" y1="7" x2="15" y2="7" stroke="#F68E0E" stroke-width="2" stroke-dasharray="3 2.4"/><circle cx="18" cy="7" r="3" fill="#F68E0E"/></svg><span>Gaze</span></li><li><svg class="key-svg" viewBox="0 0 22 14" aria-hidden="true" focusable="false"><circle cx="4" cy="9" r="2.2" fill="#8a7a66"/><circle cx="9.5" cy="5" r="2.2" fill="#b49f84"/><circle cx="14" cy="10" r="2.2" fill="#6f7f8f"/><circle cx="18.5" cy="5.5" r="2.2" fill="#a8b4bf"/></svg><span>Points: predicted depth of the current frame</span></li><li><svg class="key-svg" viewBox="0 0 22 14" aria-hidden="true" focusable="false"><path d="M1 12.5h20M3 8.5h16M5.5 4.5h11M4 13l3-9M11 13V4.5M18 13l-3-9" fill="none" stroke="#D6DADE" stroke-width="1.6"/></svg><span>Grid: display floor</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="results-hand" class="subsection" aria-labelledby="h-results-hand">
+        <div class="container">
+          <p class="eyebrow"><span class="tile" style="--c:#00A9C7" aria-hidden="true"></span><span>Hands</span></p>
+          <h3 class="sub-title" id="h-results-hand">Egocentric hand motion reconstruction</h3>
+          <div class="prose">
+            <p>Comparisons with ReViV and eight task-specific hand models on EgoDex, HoloAssist, and <span class="nobr">held-out</span> <span class="nobr">OakInk-v2</span>. EgoMosaic achieves the lowest global and local errors on all three benchmarks, with 24.8/54.1/166.0 mm <span class="nobr">G-MPJPE</span> and 6.2/9.8/13.4 mm <span class="nobr">PA-MPJPE</span> (EgoDex/<wbr>HoloAssist/<wbr><span class="nobr">OakInk-v2</span>), as well as the lowest inference time (0.68 s). Most baselines take ground-truth camera intrinsics as input, whereas EgoMosaic requires only RGB video.</p>
+          </div>
+          <div class="pill-tabs" role="tablist" aria-label="Hand reconstruction examples" data-tabs="hand">
+            <button type="button" class="pill-tab" role="tab" id="tab-hand_egodex" aria-controls="panel-hand_egodex" aria-selected="true" tabindex="0">EgoDex</button><button type="button" class="pill-tab" role="tab" id="tab-hand_holoassist" aria-controls="panel-hand_holoassist" aria-selected="false" tabindex="-1">HoloAssist</button><button type="button" class="pill-tab" role="tab" id="tab-hand_oakink2" aria-controls="panel-hand_oakink2" aria-selected="false" tabindex="-1">OakInk-v2 <span class="badge"><span class="vh">(</span>held-out<span class="vh">)</span></span></button>
+          </div>
+          <p class="swipe-hint" aria-hidden="true">Swipe sideways to see every method</p>
+
+          <div class="tab-panel" role="tabpanel" id="panel-hand_egodex" aria-labelledby="tab-hand_egodex">
+            <div class="hscroll hscroll--hand">
+              <div class="media">
+                <video data-src="assets/videos/hand/hand_egodex.mp4" data-poster="assets/videos/hand/posters/hand_egodex.jpg" width="2064" height="1002" style="aspect-ratio:2064 / 1002" muted loop playsinline preload="none" aria-label="Hand motion reconstruction on EgoDex: input video with ground-truth hands, and the 3D hand joints of EgoMosaic and nine baselines, one panel per method. 0.5x speed."></video>
+              </div>
+            </div>
+            <p class="clip-text"><strong>EgoDex</strong> <span class="clip-dot" aria-hidden="true">·</span> Many baselines predict hand motion only in camera space: as the head tilts down, their hands drift away, while EgoMosaic stays on the ground truth.</p>
+          </div>
+          <div class="tab-panel" role="tabpanel" id="panel-hand_holoassist" aria-labelledby="tab-hand_holoassist" hidden>
+            <div class="hscroll hscroll--hand">
+              <div class="media">
+                <video data-src="assets/videos/hand/hand_holoassist.mp4" data-poster="assets/videos/hand/posters/hand_holoassist.jpg" width="2064" height="1002" style="aspect-ratio:2064 / 1002" muted loop playsinline preload="none" aria-label="Hand motion reconstruction on HoloAssist: input video with ground-truth hands, and the 3D hand joints of EgoMosaic and nine baselines, one panel per method. 0.5x speed."></video>
+              </div>
+            </div>
+            <p class="clip-text"><strong>HoloAssist</strong> <span class="clip-dot" aria-hidden="true">·</span> When the two hands overlap, many baselines lose or misplace a hand, while EgoMosaic keeps both hands on the ground truth.</p>
+          </div>
+          <div class="tab-panel" role="tabpanel" id="panel-hand_oakink2" aria-labelledby="tab-hand_oakink2" hidden>
+            <div class="hscroll hscroll--hand">
+              <div class="media">
+                <video data-src="assets/videos/hand/hand_oakink2.mp4" data-poster="assets/videos/hand/posters/hand_oakink2.jpg" width="2064" height="1002" style="aspect-ratio:2064 / 1002" muted loop playsinline preload="none" aria-label="Hand motion reconstruction on OakInk-v2 (held-out): input video with ground-truth hands, and the 3D hand joints of EgoMosaic and nine baselines, one panel per method. 0.5x speed."></video>
+              </div>
+            </div>
+            <p class="clip-text"><strong>OakInk-v2 <span class="badge"><span class="vh">(</span>held-out<span class="vh">)</span></span></strong> <span class="clip-dot" aria-hidden="true">·</span> When a hand is only partly visible or leaves the view, several baselines lose or misplace it, while EgoMosaic keeps following it, with the lowest aligned errors (PA- and <span class="nobr">WA-MPJPE</span>) on this clip.</p>
+          </div>
+          <ul class="legend" aria-label="Legend for the hand videos"><li><span class="key key-dot" style="--c:#3E9875"></span><span>Ground truth</span></li><li><span class="key key-dot" style="--c:#DB8226"></span><span>EgoMosaic</span></li><li><span class="key key-dot" style="--c:#6979B0"></span><span>Baselines</span></li></ul><ul class="legend-notes legend-notes--stack"><li>Panel tags: “Predicted camera” = the method’s own trajectory (EgoMosaic, HaWoR, ReViV); “ViPE camera” = one ViPE trajectory shared by the other seven baselines.</li><li>Per-clip MPJPE in mm, in this shared-camera setting. The table below uses each method’s native setting instead (a static camera for HOPformer, WiLoR, <span class="nobr">PAD-Hand</span>, EgoForce, and EgoHand), so these per-clip numbers are not comparable with it.</li><li>0.5× speed</li></ul>
+
+        <figure class="table-figure">
+          <figcaption class="table-caption" id="table-hand-caption"><strong>World-space egocentric hand reconstruction.</strong> EgoMosaic achieves the lowest errors across three benchmarks and the fastest reported inference. G/RR/WA/PA: global/<wbr>wrist-centered/<wbr>clip-aligned/<wbr>frame-aligned MPJPE (mm).</figcaption>
+          <p class="table-hint" aria-hidden="true">Scroll sideways to see all columns</p>
+          <div class="table-scroll" role="region" tabindex="0" aria-label="Hand reconstruction table (scrolls horizontally)">
+<table class="data-table" aria-labelledby="table-hand-caption">
+<thead>
+<tr class="tr-groups"><th scope="col" rowspan="2" class="th-first th-text">Method</th><th scope="col" rowspan="2" class="">Time (s)<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="colgroup" colspan="4" class="th-group"><span>EgoDex</span></th><th scope="colgroup" colspan="4" class="th-group"><span>HoloAssist</span></th><th scope="colgroup" colspan="4" class="th-group"><span>OakInk-v2 <span class="badge"><span class="vh">(</span>held-out<span class="vh">)</span></span></span></th></tr>
+<tr class="tr-cols"><th scope="col">G-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span><span class="th-sub">own</span></th><th scope="col">RR-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span><span class="th-sub">own</span></th><th scope="col">WA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span><span class="th-sub">own</span></th><th scope="col">PA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">G-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span><span class="th-sub">own</span></th><th scope="col">RR-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span><span class="th-sub">own</span></th><th scope="col">WA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span><span class="th-sub">own</span></th><th scope="col">PA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">G-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span><span class="th-sub">own</span></th><th scope="col">RR-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span><span class="th-sub">own</span></th><th scope="col">WA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span><span class="th-sub">own</span></th><th scope="col">PA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th></tr>
+</thead>
+<tbody>
+<tr class="is-hl"><th scope="row" class="td-first">EgoMosaic</th><td><strong>0.68</strong></td><td><strong>24.8</strong></td><td><strong>15.9</strong></td><td><strong>12.6</strong></td><td><strong>6.2</strong></td><td><strong>54.1</strong></td><td><strong>26.3</strong></td><td><strong>22.8</strong></td><td><strong>9.8</strong></td><td><strong>166.0</strong></td><td><strong>41.7</strong></td><td><strong>31.3</strong></td><td><strong>13.4</strong></td></tr>
+<tr class="group-start"><th scope="row" class="td-first">ReViV</th><td><u>0.7</u></td><td>244.5</td><td>68.8</td><td>80.8</td><td>22.1</td><td><u>96.9</u></td><td><u>37.5</u></td><td>52.4</td><td>14.1</td><td><u>215.2</u></td><td>55.9</td><td>148.2</td><td>21.2</td></tr>
+<tr><th scope="row" class="td-first">HaWoR</th><td>8.4</td><td>239.7</td><td>36.6</td><td>70.9</td><td>15.4</td><td>159.7</td><td>37.6</td><td>66.6</td><td>15.5</td><td>270.1</td><td>53.3</td><td>176.0</td><td>18.4</td></tr>
+<tr><th scope="row" class="td-first">HandFlow</th><td>7.5</td><td>152.8</td><td>36.4</td><td>45.3</td><td>13.6</td><td>152.4</td><td>39.0</td><td>50.6</td><td>13.6</td><td>244.1</td><td>54.5</td><td>122.2</td><td>15.0</td></tr>
+<tr><th scope="row" class="td-first">Dyn-HaMR</th><td>87.7</td><td>208.8</td><td>60.8</td><td>125.6</td><td>23.6</td><td>285.1</td><td>65.7</td><td>243.3</td><td>29.0</td><td>361.2</td><td>65.1</td><td>292.5</td><td>27.0</td></tr>
+<tr><th scope="row" class="td-first">HOPformer</th><td>1.5</td><td>127.2</td><td>54.0</td><td>54.2</td><td>15.6</td><td>139.3</td><td>51.8</td><td>54.7</td><td>14.5</td><td>233.2</td><td>49.7</td><td>132.1</td><td>16.3</td></tr>
+<tr><th scope="row" class="td-first">WiLoR</th><td>0.9</td><td>136.1</td><td>45.6</td><td>44.8</td><td>13.1</td><td>151.8</td><td>40.9</td><td>49.7</td><td>13.4</td><td>249.5</td><td><u>46.4</u></td><td>126.3</td><td>14.5</td></tr>
+<tr><th scope="row" class="td-first">PAD-Hand</th><td>1.0</td><td>135.4</td><td>47.8</td><td>45.6</td><td>13.7</td><td>152.6</td><td>43.4</td><td>50.0</td><td>13.5</td><td>248.6</td><td>47.7</td><td>126.9</td><td>15.2</td></tr>
+<tr><th scope="row" class="td-first">EgoForce</th><td>1.8</td><td>142.5</td><td>56.1</td><td>66.2</td><td>15.7</td><td>170.8</td><td>62.8</td><td>73.5</td><td>15.2</td><td>263.4</td><td>64.0</td><td>160.7</td><td>17.6</td></tr>
+<tr><th scope="row" class="td-first">EgoHand</th><td>0.9</td><td><u>121.5</u></td><td><u>36.1</u></td><td><u>34.5</u></td><td><u>11.0</u></td><td>131.6</td><td>38.0</td><td><u>42.7</u></td><td><u>12.5</u></td><td>262.6</td><td>49.8</td><td><u>82.7</u></td><td><u>13.6</u></td></tr>
+</tbody></table>
+          </div>
+          <ul class="table-notes"><li>Shown: errors with each method’s own estimated or static camera trajectory (ReViV and HaWoR predict camera motion, HandFlow and <span class="nobr">Dyn-HaMR</span> use ViPE, the remaining baselines assume a static camera). With ground-truth trajectories substituted while keeping each method’s camera-space hands, EgoMosaic’s <span class="nobr">G-MPJPE</span> remains the lowest (24.3/47.1/165.2 mm vs. 116.2/89.2/213.7 mm for the strongest baselines).</li><li>G uses ground-truth first-camera placement; RR centers the wrist; WA/PA use clip-wise/<wbr>per-frame similarity transforms.</li><li>“own”: each method’s estimated or static camera trajectory; the ground-truth-trajectory columns are not shown.</li><li>Bold: best; underlined: second best, as marked in the paper.</li></ul>
+        </figure>
+        </div>
+      </section>
+
+      <section id="results-body" class="subsection" aria-labelledby="h-results-body">
+        <div class="container">
+          <p class="eyebrow"><span class="tile" style="--c:#2B8B5D" aria-hidden="true"></span><span>Body</span></p>
+          <h3 class="sub-title" id="h-results-body">Egocentric body motion reconstruction</h3>
+          <div class="prose">
+            <p>In the videos, EgoAllo and UniEgoMotion are given ground-truth camera trajectories, while EgoMosaic and the prior unified model ReViV see only the RGB video. EgoMosaic and ReViV use their predicted hands; in the EgoDex and ARCTIC clips, EgoAllo and UniEgoMotion are shown with supplied ground-truth hands. Across all four datasets, EgoMosaic achieves the lowest GA- and <span class="nobr">PA-MPJPE</span>, including comparisons with retrained specialists given ground-truth camera trajectories.</p>
+          </div>
+          <div class="legend-top"><ul class="legend" aria-label="Legend for the body videos"><li><span class="key key-dot" style="--c:#AFCFE6"></span><span>Ground truth</span></li><li><span class="key key-dot" style="--c:#184D84"></span><span>Prediction</span></li><li><span class="key key-dot" style="--c:#648EB5"></span><span>Supplied ground-truth hands (EgoAllo and UniEgoMotion)</span></li><li><span class="key key-box" style="--c:#E3A04A"></span><span>Close-up region</span></li></ul><ul class="legend-notes"><li>Supplied hands and close-ups: EgoDex and ARCTIC clips only</li><li>0.5× speed</li></ul></div>
+          <p class="swipe-hint" aria-hidden="true">Swipe sideways to see every method</p>
+          <div class="stack">
+            <figure class="stack-item" id="body_egodex">
+              <div class="hscroll hscroll--body">
+                <div class="media">
+                  <video data-src="assets/videos/body/body_egodex.mp4" data-poster="assets/videos/body/posters/body_egodex.jpg" width="2100" height="460" style="aspect-ratio:2100 / 460" muted loop playsinline preload="none" aria-label="Body motion reconstruction on EgoDex: input video, EgoMosaic and ReViV from the RGB video only, and EgoAllo and UniEgoMotion (release and retrained) given ground-truth camera trajectories. 0.5x speed."></video>
+                </div>
+              </div>
+              <figcaption class="clip-text"><strong>EgoDex</strong> <span class="clip-dot" aria-hidden="true">·</span> In the close-ups, EgoMosaic’s wrists stay attached to its predicted hands, while the baseline wrists sit off the hands.</figcaption>
+            </figure>
+            <figure class="stack-item" id="body_arctic">
+              <div class="hscroll hscroll--body">
+                <div class="media">
+                  <video data-src="assets/videos/body/body_arctic.mp4" data-poster="assets/videos/body/posters/body_arctic.jpg" width="2100" height="460" style="aspect-ratio:2100 / 460" muted loop playsinline preload="none" aria-label="Body motion reconstruction on ARCTIC: input video, EgoMosaic and ReViV from the RGB video only, and EgoAllo and UniEgoMotion (release and retrained) given ground-truth camera trajectories. 0.5x speed."></video>
+                </div>
+              </div>
+              <figcaption class="clip-text"><strong>ARCTIC</strong> <span class="clip-dot" aria-hidden="true">·</span> Here too, the close-ups show EgoMosaic’s wrists attached to its predicted hands, while the baseline wrists sit off the hands.</figcaption>
+            </figure>
+            <figure class="stack-item" id="body_nymeria1">
+              <div class="hscroll hscroll--body">
+                <div class="media">
+                  <video data-src="assets/videos/body/body_nymeria1.mp4" data-poster="assets/videos/body/posters/body_nymeria1.jpg" width="2100" height="360" style="aspect-ratio:2100 / 360" muted loop playsinline preload="none" aria-label="Body motion reconstruction on Nymeria: input video, EgoMosaic and ReViV from the RGB video only, and EgoAllo and UniEgoMotion (release and retrained) given ground-truth camera trajectories. 0.5x speed."></video>
+                </div>
+              </div>
+              <figcaption class="clip-text"><strong>Nymeria</strong> <span class="clip-dot" aria-hidden="true">·</span> When the wearer opens a freezer drawer, the baselines misplace the legs or arms, even with ground-truth cameras, while EgoMosaic stays on the ground truth.</figcaption>
+            </figure>
+            <figure class="stack-item" id="body_nymeria2">
+              <div class="hscroll hscroll--body">
+                <div class="media">
+                  <video data-src="assets/videos/body/body_nymeria2.mp4" data-poster="assets/videos/body/posters/body_nymeria2.jpg" width="2100" height="360" style="aspect-ratio:2100 / 360" muted loop playsinline preload="none" aria-label="Body motion reconstruction on Nymeria: input video, EgoMosaic and ReViV from the RGB video only, and EgoAllo and UniEgoMotion (release and retrained) given ground-truth camera trajectories. 0.5x speed."></video>
+                </div>
+              </div>
+              <figcaption class="clip-text"><strong>Nymeria</strong> <span class="clip-dot" aria-hidden="true">·</span> The wearer reaches up toward a kitchen cabinet. Even with ground-truth cameras, some baselines misplace the legs or arms.</figcaption>
+            </figure>
+            <figure class="stack-item" id="body_adt">
+              <div class="hscroll hscroll--body">
+                <div class="media">
+                  <video data-src="assets/videos/body/body_adt.mp4" data-poster="assets/videos/body/posters/body_adt.jpg" width="2100" height="360" style="aspect-ratio:2100 / 360" muted loop playsinline preload="none" aria-label="Body motion reconstruction on ADT (held-out): input video, EgoMosaic and ReViV from the RGB video only, and EgoAllo and UniEgoMotion (release and retrained) given ground-truth camera trajectories. 0.5x speed."></video>
+                </div>
+              </div>
+              <figcaption class="clip-text"><strong>ADT <span class="badge"><span class="vh">(</span>held-out<span class="vh">)</span></span></strong> <span class="clip-dot" aria-hidden="true">·</span> On <span class="nobr">held-out</span> ADT, EgoMosaic also follows the wearer.</figcaption>
+            </figure>
+          </div>
+
+        <figure class="table-figure">
+          <figcaption class="table-caption" id="table-body-caption"><strong>Egocentric body motion reconstruction.</strong> GA/PA: clip/<wbr>frame-aligned MPJPE; Sim/FID: motion cor&shy;re&shy;spon&shy;dence/<wbr>dis&shy;tri&shy;bu&shy;tional quality; W/WA: offset-corrected wrist gaps (mm). Hands: predicted (EgoMosaic/<wbr>ReViV), GT (EgoAllo/<wbr>UniEgoMotion).</figcaption>
+          <p class="table-hint" aria-hidden="true">Scroll sideways to see all columns</p>
+          <div class="table-scroll" role="region" tabindex="0" aria-label="Body reconstruction table (scrolls horizontally)">
+<table class="data-table" aria-labelledby="table-body-caption">
+<thead>
+<tr class="tr-groups"><th scope="col" rowspan="2" class="th-first th-text">Method</th><th scope="col" rowspan="2" class="">Time (s)<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col" rowspan="2" class=" th-text">Camera</th><th scope="colgroup" colspan="4" class="th-group"><span>ADT <span class="badge"><span class="vh">(</span>held-out<span class="vh">)</span></span></span></th><th scope="colgroup" colspan="4" class="th-group"><span>Nymeria</span></th><th scope="colgroup" colspan="4" class="th-group"><span>ARCTIC</span></th><th scope="colgroup" colspan="4" class="th-group"><span>EgoDex</span></th></tr>
+<tr class="tr-cols"><th scope="col">GA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">PA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">Sim<span class="arrow" aria-hidden="true">↑</span><span class="vh"> (higher is better)</span></th><th scope="col">FID<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">GA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">PA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">Sim<span class="arrow" aria-hidden="true">↑</span><span class="vh"> (higher is better)</span></th><th scope="col">FID<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">GA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">PA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">W<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">WA<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">GA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">PA-MPJPE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">W<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">WA<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th></tr>
+</thead>
+<tbody>
+<tr class="is-hl"><th scope="row" class="td-first">EgoMosaic</th><td><strong>0.66</strong></td><td class="td-text">predicted</td><td><strong>92.3</strong></td><td><strong>79.6</strong></td><td><u>0.738</u></td><td><u>0.577</u></td><td><strong>72.7</strong></td><td><strong>57.6</strong></td><td><strong>0.884</strong></td><td><strong>0.033</strong></td><td><strong>48.7</strong></td><td><strong>39.7</strong></td><td><strong>25.2</strong></td><td><strong>15.5</strong></td><td><strong>28.3</strong></td><td><strong>27.7</strong></td><td><strong>7.2</strong></td><td><strong>4.7</strong></td></tr>
+<tr><th scope="row" class="td-first">ReViV</th><td><u>0.70</u></td><td class="td-text">predicted</td><td>111.5</td><td>88.6</td><td><strong>0.751</strong></td><td><strong>0.442</strong></td><td>118.2</td><td>93.1</td><td>0.741</td><td>0.427</td><td>174.0</td><td>137.0</td><td>118.5</td><td>67.4</td><td>117.9</td><td>109.8</td><td>124.0</td><td>84.3</td></tr>
+<tr class="group-start"><th scope="row" class="td-first">EgoAllo, release</th><td>21.91</td><td class="td-text">ViPE + GC</td><td>145.0</td><td>122.6</td><td>0.639</td><td>0.713</td><td>178.7</td><td>139.9</td><td>0.632</td><td>0.506</td><td>208.3</td><td>184.9</td><td>215.1</td><td>134.0</td><td>111.6</td><td>92.8</td><td>141.6</td><td>95.1</td></tr>
+<tr><th scope="row" class="td-first">EgoAllo, retrained</th><td>21.91</td><td class="td-text">ViPE + GC</td><td>155.4</td><td>129.9</td><td>0.619</td><td>0.792</td><td>186.6</td><td>143.2</td><td>0.639</td><td>0.445</td><td>201.9</td><td>178.0</td><td>205.8</td><td>126.8</td><td>103.9</td><td>88.9</td><td>101.3</td><td>67.3</td></tr>
+<tr><th scope="row" class="td-first">UniEgoMotion, release</th><td>14.84</td><td class="td-text">ViPE + GC</td><td>114.2</td><td>95.7</td><td>0.606</td><td>1.061</td><td>140.7</td><td>101.3</td><td>0.665</td><td>0.572</td><td>83.6</td><td>69.3</td><td>202.6</td><td>118.8</td><td>91.2</td><td>83.9</td><td>90.5</td><td>59.7</td></tr>
+<tr><th scope="row" class="td-first">UniEgoMotion, retrained</th><td>14.75</td><td class="td-text">ViPE + GC</td><td>102.0</td><td>88.5</td><td>0.675</td><td>0.701</td><td>108.1</td><td>82.1</td><td>0.789</td><td>0.086</td><td>77.3</td><td>60.4</td><td>138.3</td><td>89.3</td><td>56.9</td><td>52.5</td><td>46.9</td><td>29.6</td></tr>
+<tr class="group-start"><th scope="row" class="td-first">EgoAllo, release</th><td>14.76</td><td class="td-text">GT</td><td>132.1</td><td>115.5</td><td>0.642</td><td>0.735</td><td>156.9</td><td>128.8</td><td>0.655</td><td>0.456</td><td>77.8</td><td>55.2</td><td>119.1</td><td>67.5</td><td>102.0</td><td>87.3</td><td>122.8</td><td>81.2</td></tr>
+<tr><th scope="row" class="td-first">EgoAllo, retrained</th><td>14.76</td><td class="td-text">GT</td><td>138.3</td><td>118.4</td><td>0.638</td><td>0.756</td><td>163.2</td><td>131.2</td><td>0.659</td><td>0.415</td><td>67.9</td><td>52.0</td><td><u>97.2</u></td><td><u>56.9</u></td><td>91.5</td><td>81.0</td><td>89.5</td><td>58.8</td></tr>
+<tr><th scope="row" class="td-first">UniEgoMotion, release</th><td>7.69</td><td class="td-text">GT</td><td>110.3</td><td>95.1</td><td>0.606</td><td>1.088</td><td>124.9</td><td>99.6</td><td>0.680</td><td>0.539</td><td>76.8</td><td>66.4</td><td>154.5</td><td>88.4</td><td>89.9</td><td>83.8</td><td>84.7</td><td>55.2</td></tr>
+<tr><th scope="row" class="td-first">UniEgoMotion, retrained</th><td>7.60</td><td class="td-text">GT</td><td><u>93.7</u></td><td><u>86.5</u></td><td>0.679</td><td>0.719</td><td><u>91.1</u></td><td><u>77.3</u></td><td><u>0.810</u></td><td><u>0.073</u></td><td><u>57.1</u></td><td><u>51.2</u></td><td>108.0</td><td>70.1</td><td><u>54.5</u></td><td><u>51.7</u></td><td><u>42.6</u></td><td><u>27.6</u></td></tr>
+</tbody></table>
+          </div>
+          <ul class="table-notes"><li>Camera: EgoMosaic and ReViV predict their own; EgoAllo and UniEgoMotion receive ViPE trajectories with GeoCalib gravity (ViPE + GC) or ground-truth trajectories (GT). On ARCTIC and EgoDex, EgoMosaic also achieves the smallest WA wrist gaps of 15.5 mm and 4.7 mm. ReViV remains stronger on ADT Sim/FID.</li><li>EgoAllo and UniEgoMotion require camera trajectories as input; “retrained” versions are retrained on the same subset used by EgoMosaic. EgoAllo additionally uses HaMeR hand guidance.</li><li>W/WA wrist gaps measure the distance between the predicted body wrist and the hand root joint, using predicted hands for EgoMosaic and ReViV and ground-truth hands for EgoAllo and UniEgoMotion.</li><li>Bold: best; underlined: second best, as marked in the paper.</li></ul>
+        </figure>
+        </div>
+      </section>
+
+      <section id="results-gaze" class="subsection" aria-labelledby="h-results-gaze">
+        <div class="container">
+          <p class="eyebrow"><span class="tile" style="--c:#C81763" aria-hidden="true"></span><span>Gaze</span></p>
+          <h3 class="sub-title" id="h-results-gaze">Gaze estimation</h3>
+          <div class="prose">
+            <p>On the full <span class="nobr">held-out</span> ADT test set, 2D gaze MSE drops from <strong>0.0210 with ReViV</strong> to <strong>0.0120 with EgoMosaic</strong>.</p>
+          </div>
+          <figure class="media-figure">
+            <p class="swipe-hint" aria-hidden="true">Swipe sideways to see every clip</p>
+            <div class="hscroll hscroll--grid hscroll--grid-xs">
+              <div class="media media--dark">
+              <video data-src="assets/videos/gaze/gaze_adt.mp4" data-poster="assets/videos/gaze/posters/gaze_adt.jpg" width="2320" height="852" style="aspect-ratio:2320 / 852" muted loop playsinline preload="none" aria-label="Gaze estimation on three held-out ADT clips: ground truth as a cyan circle, EgoMosaic as a yellow star and ReViV as a magenta square. 0.5x speed."></video>
+            </div>
+            </div>
+            <figcaption class="caption"><span class="nobr">Held-out</span> ADT (Aria Digital Twin). Cyan circle: ground truth&nbsp;· yellow star: EgoMosaic&nbsp;· magenta square: ReViV. EgoMosaic’s gaze stays on what the wearer is looking at. 0.5× speed.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="results-camera" class="subsection" aria-labelledby="h-results-camera">
+        <div class="container">
+          <p class="eyebrow"><span class="tile" style="--c:#2874BC" aria-hidden="true"></span><span>Camera</span></p>
+          <h3 class="sub-title" id="h-results-camera">Camera estimation</h3>
+          <div class="prose">
+            <p>EgoMosaic predicts gravity-aligned camera trajectories directly, with the shortest runtime among the compared methods and without test-time optimization. The baselines do not predict gravity, so they are equipped with GeoCalib on the first frame (+GC). On <span class="nobr">in-domain</span> TACO and <span class="nobr">held-out</span> <span class="nobr">OakInk-v2</span>, whose steep downward views are challenging for GeoCalib’s gravity estimation, EgoMosaic achieves the lowest camera errors, with rotation errors of 1.85°/12.94° versus 35.84°/41.17° for the best baselines.</p>
+          </div>
+          <figure class="media-figure">
+            <p class="swipe-hint" aria-hidden="true">Swipe sideways to see every method</p>
+            <div class="hscroll hscroll--grid">
+              <div class="media">
+              <video data-src="assets/videos/camera/camera_grid.mp4" data-poster="assets/videos/camera/posters/camera_grid.jpg" width="2400" height="1296" style="aspect-ratio:2400 / 1296" muted loop playsinline preload="none" aria-label="Camera estimation on four clips (two held-out ADT clips, a held-out OakInk-v2 clip and an in-domain TACO clip); columns: input, ground truth, EgoMosaic, ReViV + GC, ViPE + GC, EgoMono4D + GC and VGGT + GC. 0.5x speed."></video>
+            </div>
+            </div>
+            <ul class="legend" aria-label="Legend for the camera video"><li><span class="key key-dash" style="--c:#188D75"></span><span>Dashed green: ground-truth camera</span></li><li><span class="key key-multi" style="--grad:linear-gradient(90deg, #184D84 0% 20%, #D87732 20% 40%, #9A50A5 40% 60%, #3B987A 60% 80%, #BC4E80 80% 100%)"></span><span>Solid: predicted cameras</span></li><li><span class="key key-dot" style="--c:#AFCFE6"></span><span>Light blue: ground-truth body / hands</span></li></ul><ul class="legend-notes"><li>+GC: first-frame gravity from GeoCalib</li></ul>
+            <figcaption class="caption">Rows: two <span class="nobr">held-out</span> ADT clips, a <span class="nobr">held-out</span> <span class="nobr">OakInk-v2</span> clip, and an <span class="nobr">in-domain</span> TACO clip. Columns: input, ground truth, EgoMosaic, ReViV + GC, ViPE + GC, EgoMono4D + GC, and VGGT + GC. 0.5× speed.</figcaption>
+          </figure>
+          <p class="note-box">On <span class="nobr">held-out</span> ADT, ViPE + GC has the lowest camera errors (0.0207 m and 2.24°), and EgoMosaic is competitive (0.0266 m and 2.99°). For intrinsics, EgoMosaic achieves the lowest HFoV error on TACO and ADT and trails only VGGT on <span class="nobr">OakInk-v2</span>.</p>
+        </div>
+      </section>
+
+      <section id="results-depth" class="subsection" aria-labelledby="h-results-depth">
+        <div class="container">
+          <p class="eyebrow"><span class="tile" style="--c:#8250AD" aria-hidden="true"></span><span>Depth</span></p>
+          <h3 class="sub-title" id="h-results-depth">Depth estimation</h3>
+          <div class="prose">
+            <p>EgoMosaic predicts relative depth at a higher resolution and frame rate than ReViV, in about the same time, and more accurately: relative AbsRel improves from 0.243 to 0.220 on ADT and from 0.061 to 0.047 on TACO. It is also about five times faster than EgoMono4D and VGGT. On <span class="nobr">in-domain</span> TACO, EgoMosaic has the lowest relative and metric depth errors; on <span class="nobr">held-out</span> ADT, EgoMono4D (0.183) and ViPE (0.198) achieve lower relative AbsRel than EgoMosaic (0.220), and ViPE also achieves a lower metric AbsRel.</p>
+          </div>
+          <figure class="media-figure">
+            <h4 class="figure-title">Relative depth</h4>
+            <p class="swipe-hint" aria-hidden="true">Swipe sideways to see every method</p>
+            <div class="hscroll hscroll--grid">
+              <div class="media">
+              <video data-src="assets/videos/depth/depth_relative.mp4" data-poster="assets/videos/depth/posters/depth_relative.jpg" width="2400" height="1152" style="aspect-ratio:2400 / 1152" muted loop playsinline preload="none" aria-label="Relative depth on two held-out ADT clips and two in-domain TACO clips; columns: RGB, ground truth, EgoMosaic, ReViV, EgoMono4D, ViPE and VGGT; each prediction panel shows its per-clip AbsRel. 0.5x speed."></video>
+            </div>
+            </div>
+            <figcaption class="caption">Relative depth on <span class="nobr">held-out</span> ADT (rows 1–2) and <span class="nobr">in-domain</span> TACO (rows 3–4). Columns: RGB, ground truth, EgoMosaic, ReViV, EgoMono4D, ViPE, and VGGT; each prediction panel shows its per-clip AbsRel. Color bar from far (top) to near (bottom); the dark color marks invalid ground truth. 0.5× speed.</figcaption>
+          </figure>
+          <figure class="media-figure media-figure--spaced">
+            <h4 class="figure-title">Metric depth</h4>
+            <p class="swipe-hint" aria-hidden="true">Swipe sideways to see every column</p>
+            <div class="hscroll hscroll--grid hscroll--grid-sm">
+              <div class="media">
+              <video data-src="assets/videos/depth/depth_metric.mp4" data-poster="assets/videos/depth/posters/depth_metric.jpg" width="2400" height="1216" style="aspect-ratio:2400 / 1216" muted loop playsinline preload="none" aria-label="Metric depth on a TACO clip and a held-out ADT clip; columns: input, ground truth, EgoMosaic and ViPE, with per-clip AbsRel and a color bar in meters for each row. 0.5x speed."></video>
+            </div>
+            </div>
+            <figcaption class="caption">EgoMosaic also predicts metric depth directly, without alignment to ground truth. Columns: input, ground truth, EgoMosaic, and ViPE; rows: TACO and <span class="nobr">held-out</span> ADT, each with its own color bar in meters. Panel numbers are per-clip AbsRel.</figcaption>
+          </figure>
+          <p class="note-box">Full test sets, metric AbsRel: on TACO, EgoMosaic 0.061 vs. ViPE 0.167, less than half of ViPE’s error. On <span class="nobr">held-out</span> ADT, ViPE’s per-video optimization is more accurate (0.193 vs. 0.266), but it takes about 15 times longer. ReViV, EgoMono4D, and VGGT report no metric depth in this comparison.</p>
+
+        <figure class="table-figure" id="results-table">
+          <figcaption class="table-caption" id="table-scene-caption"><strong>Camera, gaze, and depth reconstruction</strong> on <span class="nobr">held-out</span> <span class="nobr">OakInk-v2</span>, <span class="nobr">in-domain</span> TACO, and <span class="nobr">held-out</span> ADT. The baselines ReViV, EgoMono4D, ViPE, and VGGT use GeoCalib gravity (+GC).</figcaption>
+          <p class="table-hint" aria-hidden="true">Scroll sideways to see all columns</p>
+          <div class="table-scroll" role="region" tabindex="0" aria-label="Camera, gaze and depth table (scrolls horizontally)">
+<table class="data-table" aria-labelledby="table-scene-caption">
+<thead>
+<tr class="tr-groups"><th scope="col" rowspan="2" class="th-first th-text">Method</th><th scope="col" rowspan="2" class="">Time (s)<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="colgroup" colspan="2" class="th-group"><span>Camera (gravity)</span></th><th scope="colgroup" colspan="1" class="th-group"><span>Intr.</span></th><th scope="colgroup" colspan="1" class="th-group"><span>Gaze</span></th><th scope="colgroup" colspan="3" class="th-group"><span>Depth</span></th></tr>
+<tr class="tr-cols"><th scope="col">G-ATE<sub>s</sub> (m)<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">G-ARE (°)<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">HFoV (°)<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">MSE<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">Rel. AbsRel<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th><th scope="col">Rel. δ<sub>1.25</sub> (%)<span class="arrow" aria-hidden="true">↑</span><span class="vh"> (higher is better)</span></th><th scope="col">Metric AbsRel<span class="arrow" aria-hidden="true">↓</span><span class="vh"> (lower is better)</span></th></tr>
+</thead>
+<tbody>
+<tr class="tr-rowgroup"><th scope="rowgroup" colspan="9"><span>OakInk-v2 (held-out)</span></th></tr>
+<tr class="is-hl"><th scope="row" class="td-first">EgoMosaic</th><td><strong>0.73</strong></td><td><strong>0.0108</strong></td><td><strong>12.94</strong></td><td><u>5.66</u></td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td></tr>
+<tr><th scope="row" class="td-first">ReViV+GC</th><td><u>0.76</u></td><td><u>0.0168</u></td><td>41.20</td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td></tr>
+<tr><th scope="row" class="td-first">EgoMono4D+GC</th><td>4.15</td><td>0.0267</td><td>41.34</td><td>7.22</td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td></tr>
+<tr><th scope="row" class="td-first">ViPE+GC</th><td>11.36</td><td>0.0178</td><td>41.45</td><td>11.87</td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td></tr>
+<tr><th scope="row" class="td-first">VGGT+GC</th><td>3.46</td><td>0.0168</td><td><u>41.17</u></td><td><strong>3.40</strong></td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td><td class="td-na">—</td></tr>
+<tr class="tr-rowgroup group-start"><th scope="rowgroup" colspan="9"><span>TACO (in-domain)</span></th></tr>
+<tr class="is-hl"><th scope="row" class="td-first">EgoMosaic</th><td><strong>0.73</strong></td><td><strong>0.0046</strong></td><td><strong>1.85</strong></td><td><strong>0.06</strong></td><td class="td-na">—</td><td><strong>0.047</strong></td><td><strong>98.1</strong></td><td><strong>0.061</strong></td></tr>
+<tr><th scope="row" class="td-first">ReViV+GC</th><td><u>0.76</u></td><td><u>0.0148</u></td><td><u>35.84</u></td><td class="td-na">—</td><td class="td-na">—</td><td>0.061</td><td>94.9</td><td class="td-na">—</td></tr>
+<tr><th scope="row" class="td-first">EgoMono4D+GC</th><td>4.15</td><td>0.0243</td><td>35.88</td><td>7.63</td><td class="td-na">—</td><td><u>0.050</u></td><td><u>97.8</u></td><td class="td-na">—</td></tr>
+<tr><th scope="row" class="td-first">ViPE+GC</th><td>11.36</td><td>0.0160</td><td>35.96</td><td>10.68</td><td class="td-na">—</td><td>0.055</td><td>96.0</td><td><u>0.167</u></td></tr>
+<tr><th scope="row" class="td-first">VGGT+GC</th><td>3.46</td><td>0.0159</td><td>35.94</td><td><u>6.69</u></td><td class="td-na">—</td><td>0.054</td><td>96.3</td><td class="td-na">—</td></tr>
+<tr class="tr-rowgroup group-start"><th scope="rowgroup" colspan="9"><span>ADT (held-out)</span></th></tr>
+<tr class="is-hl"><th scope="row" class="td-first">EgoMosaic</th><td><strong>0.73</strong></td><td><u>0.0266</u></td><td>2.99</td><td><strong>0.09</strong></td><td><strong>0.0120</strong></td><td>0.220</td><td>63.5</td><td><u>0.266</u></td></tr>
+<tr><th scope="row" class="td-first">ReViV+GC</th><td><u>0.76</u></td><td>0.0403</td><td>3.09</td><td class="td-na">—</td><td><u>0.0210</u></td><td>0.243</td><td>59.4</td><td class="td-na">—</td></tr>
+<tr><th scope="row" class="td-first">EgoMono4D+GC</th><td>4.15</td><td>0.1574</td><td>5.98</td><td>47.77</td><td class="td-na">—</td><td><strong>0.183</strong></td><td><strong>72.4</strong></td><td class="td-na">—</td></tr>
+<tr><th scope="row" class="td-first">ViPE+GC</th><td>11.36</td><td><strong>0.0207</strong></td><td><strong>2.24</strong></td><td><u>1.43</u></td><td class="td-na">—</td><td><u>0.198</u></td><td><u>67.8</u></td><td><strong>0.193</strong></td></tr>
+<tr><th scope="row" class="td-first">VGGT+GC</th><td>3.46</td><td>0.0547</td><td><u>2.34</u></td><td>10.20</td><td class="td-na">—</td><td>0.283</td><td>49.0</td><td class="td-na">—</td></tr>
+</tbody></table>
+          </div>
+          <ul class="table-notes"><li>Camera poses are evaluated in a gravity-aligned frame with first-frame position and yaw aligned. <span class="nobr">G-ATE</span><sub>s</sub> and <span class="nobr">G-ARE</span> measure scale-aligned position and absolute rotation RMSE.</li><li>Gaze MSE uses normalized image coordinates. Depth is evaluated on valid 0.2–6 m ground-truth pixels, with disparity scale and shift fitted only for the relative scores.</li><li>—: no result in this comparison.</li><li>Bold: best; underlined: second best, as marked in the paper.</li></ul>
+        </figure>
+        </div>
+      </section>
+
+    </section>
+
+    <section id="citation" class="section" aria-labelledby="h-citation">
+      <div class="container">
+        <h2 class="section-title" id="h-citation">BibTeX</h2>
+        <div class="prose">
+          <p>If you find EgoMosaic useful in your research, please cite:</p>
+        </div>
+        <div class="bibtex">
+          <button type="button" class="copy-btn" data-copy-target="bibtex-main"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><span>Copy</span></button>
+          <pre id="bibtex-main"><code>@misc{lyu2026egomosaic,
+  title  = {EgoMosaic: Multimodal Modeling of the Viewer and the View for Egocentric 4D Reconstruction in a Gravity-Aligned Metric Space},
+  author = {Lyu, Xiaozhong and Li, Gen and Pollefeys, Marc and Tang, Siyu},
+  year   = {2026}
+}</code></pre>
+        </div>
+        <div class="prose related">
+          <p>EgoMosaic builds on <a href="https://reviv4d.github.io/">ReViV</a>, which is built upon <a href="https://egom2p.github.io/">EgoM2P</a> and <a href="https://ego-gen.github.io/">EgoGen</a>. Please also consider citing these works:</p>
+        </div>
+        <div class="bibtex">
+          <button type="button" class="copy-btn" data-copy-target="bibtex-related"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><span>Copy</span></button>
+          <pre id="bibtex-related"><code>@inproceedings{lyu2026reviv,
+  title={ReViV: Reconstructing the Viewer and the View in 4D from Monocular Egocentric Video},
+  author={Lyu, Xiaozhong and Li, Gen and Qian, Zhiyin and Zhang, Xucong and Pollefeys, Marc and Tang, Siyu},
+  booktitle={European Conference on Computer Vision},
+  pages={428--446},
+  year={2026},
+  organization={Springer}
+}
+
+@InProceedings{li2025egom2p,
+    author    = {Li, Gen and Chen, Yutong and Wu, Yiqian and Zhao, Kaifeng and Pollefeys, Marc and Tang, Siyu},
+    title     = {EgoM2P: Egocentric Multimodal Multitask Pretraining},
+    booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+    month     = {October},
+    year      = {2025},
+    pages     = {10830-10843}
+}
+
+@InProceedings{li2024egogen,
+    author    = {Li, Gen and Zhao, Kaifeng and Zhang, Siwei and Lyu, Xiaozhong and Dusmanu, Mihai and Zhang, Yan and Pollefeys, Marc and Tang, Siyu},
+    title     = {EgoGen: An Egocentric Synthetic Data Generator},
+    booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+    month     = {June},
+    year      = {2024},
+    pages     = {14497-14509}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-title">EgoMosaic: Multimodal Modeling of the Viewer and the View for Egocentric 4D Reconstruction in a <span class="nobr">Gravity-Aligned</span> Metric Space</p>
+      <div class="footer-logos">
+        <a href="https://ethz.ch/" class="logo-link"><img class="logo logo--eth" src="assets/images/logos/eth.png" width="588" height="96" alt="ETH Zürich" loading="lazy" decoding="async"></a>
+        <a href="https://vlg.inf.ethz.ch/" class="logo-link"><img class="logo logo--vlg" src="assets/images/logos/vlg.png" width="304" height="96" alt="VLG" loading="lazy" decoding="async"></a>
+      </div>
+    </div>
+  </footer>
+  <script src="script.js" defer></script>
+</body>
+</html>
